@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .calculator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .input-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .input-field {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f7fafc;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .operation-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .operation-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .operation-btn {
+            position: relative;
+        }
+
+        .operation-btn input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .operation-btn label {
+            display: block;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .operation-btn input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .operation-btn label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculate-btn {
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .result-label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            color: #2d3748;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-value.error {
+            color: #e53e3e;
+            background: #fed7d7;
+            border-color: #feb2b2;
+        }
+
+        .result-value.success {
+            color: #38a169;
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+        }
+
+        .clear-btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a0aec0, #718096);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(160, 174, 192, 0.3);
+        }
+
+        @media (max-width: 480px) {
+            .calculator-container {
+                min-width: 320px;
+                padding: 20px;
+                margin: 20px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .operation-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .result-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1 class="title">🧮 Calculator</h1>
+        
+        <form class="calculator-form" action="/calculator" method="POST">
+            <div class="input-group">
+                <label class="input-label" for="num1">First Number:</label>
+                <input 
+                    type="number" 
+                    id="num1" 
+                    name="num1" 
+                    class="input-field" 
+                    step="any" 
+                    placeholder="Enter first number"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="num2">Second Number:</label>
+                <input 
+                    type="number" 
+                    id="num2" 
+                    name="num2" 
+                    class="input-field" 
+                    step="any" 
+                    placeholder="Enter second number"
+                    required
+                >
+            </div>
+
+            <div class="operation-group">
+                <label class="input-label">Choose Operation:</label>
+                <div class="operation-buttons">
+                    <div class="operation-btn">
+                        <input type="radio" id="add" name="operations" value="add" required>
+                        <label for="add">➕ Add</label>
+                    </div>
+                    <div class="operation-btn">
+                        <input type="radio" id="subtract" name="operations" value="subtract">
+                        <label for="subtract">➖ Subtract</label>
+                    </div>
+                    <div class="operation-btn">
+                        <input type="radio" id="multiply" name="operations" value="multiply">
+                        <label for="multiply">✖️ Multiply</label>
+                    </div>
+                    <div class="operation-btn">
+                        <input type="radio" id="divide" name="operations" value="divide">
+                        <label for="divide">➗ Divide</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="calculate-btn">Calculate</button>
+        </form>
+
+        {% if result is not none %}
+        <div class="result-section">
+            <div class="result-label">Result:</div>
+            <div class="result-value {% if 'Error' in result|string %}error{% else %}success{% endif %}">
+                {{ result }}
+            </div>
+            <button type="button" class="clear-btn" onclick="clearResult()">Clear</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function clearResult() {
+            // Clear form inputs
+            document.getElementById('num1').value = '';
+            document.getElementById('num2').value = '';
+            
+            // Clear radio button selections
+            const radioButtons = document.querySelectorAll('input[name="operations"]');
+            radioButtons.forEach(radio => radio.checked = false);
+            
+            // Redirect to home page to clear result
+            window.location.href = '/';
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                document.querySelector('.calculate-btn').click();
+            }
+            if (event.key === 'Escape') {
+                clearResult();
+            }
+        });
+
+        // Auto-focus first input on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('num1').focus();
+        });
+    </script>
+</body>
+</html>
